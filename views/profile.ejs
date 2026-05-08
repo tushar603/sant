@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile - Sant Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f1ec; color: #333; }
+
+        .header {
+            background: #8b0000; color: white; padding: 20px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .header h1 { font-size: 1.6em; }
+        .header-links { display: flex; gap: 12px; }
+        .header-links a {
+            color: white; text-decoration: none; background: rgba(255,255,255,0.2);
+            padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.9em;
+            border: 1px solid rgba(255,255,255,0.3); transition: 0.2s;
+        }
+        .header-links a:hover { background: rgba(255,255,255,0.35); }
+        .header-links a.logout { background: rgba(255,255,255,0.1); }
+
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+
+        /* Profile Card */
+        .profile-card {
+            background: white; border-radius: 12px; padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 30px;
+            display: flex; align-items: center; gap: 25px;
+        }
+        .avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: #8b0000; color: white; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 2em; font-weight: 700; flex-shrink: 0;
+        }
+        .profile-info h2 { font-size: 1.5em; color: #8b0000; margin-bottom: 5px; }
+        .profile-info p { color: #666; font-size: 0.95em; }
+        .profile-stats { display: flex; gap: 25px; margin-top: 12px; }
+        .stat { text-align: center; }
+        .stat-num { font-size: 1.4em; font-weight: 700; color: #8b0000; }
+        .stat-label { font-size: 0.8em; color: #888; }
+
+        /* Section */
+        .section { background: white; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 30px; overflow: hidden; }
+        .section-header { background: #8b0000; color: white; padding: 16px 25px; font-size: 1.1em; font-weight: 600; }
+
+        /* Bookmarks */
+        .bookmarks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; padding: 20px; }
+        .bookmark-card {
+            border: 1px solid #e8e0d0; border-radius: 10px; overflow: hidden;
+            text-decoration: none; color: inherit; display: block; transition: 0.2s; background: #fdfaf5;
+        }
+        .bookmark-card:hover { transform: translateY(-3px); box-shadow: 0 4px 14px rgba(0,0,0,0.1); }
+        .bookmark-card img { width: 100%; height: 120px; object-fit: cover; }
+        .bookmark-card-info { padding: 10px; text-align: center; }
+        .bookmark-card-info h4 { font-size: 0.85em; color: #8b0000; margin-bottom: 3px; }
+        .bookmark-card-info p { font-size: 0.75em; color: #888; }
+        .empty { padding: 30px; text-align: center; color: #aaa; font-size: 0.95em; }
+
+        /* Comments */
+        .comment-item { padding: 18px 25px; border-bottom: 1px solid #f0ece4; display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
+        .comment-item:last-child { border-bottom: none; }
+        .comment-saint { font-weight: 600; color: #8b0000; font-size: 0.9em; margin-bottom: 5px; }
+        .comment-saint a { color: #8b0000; text-decoration: none; }
+        .comment-saint a:hover { text-decoration: underline; }
+        .comment-text { color: #444; font-size: 0.95em; line-height: 1.5; }
+        .comment-date { font-size: 0.78em; color: #aaa; margin-top: 5px; }
+        .delete-btn {
+            background: none; border: 1px solid #ddd; color: #c00;
+            padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8em;
+            white-space: nowrap; transition: 0.2s; flex-shrink: 0;
+        }
+        .delete-btn:hover { background: #fff0f0; border-color: #c00; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>My Profile</h1>
+    <div class="header-links">
+        <a href="/">Home</a>
+        <a href="/user/logout" class="logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Profile Card -->
+    <div class="profile-card">
+        <div class="avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+        <div class="profile-info">
+            <h2><%= user.name %></h2>
+            <p><%= user.email %></p>
+            <div class="profile-stats">
+                <div class="stat">
+                    <div class="stat-num"><%= user.bookmarks.length %></div>
+                    <div class="stat-label">Bookmarks</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num"><%= comments.length %></div>
+                    <div class="stat-label">Comments</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookmarks -->
+    <div class="section">
+        <div class="section-header">Saved Saints (<%= user.bookmarks.length %>)</div>
+        <% if (user.bookmarks.length === 0) { %>
+            <div class="empty">No bookmarks yet. Visit a saint's page and click "Save Saint" to bookmark them.</div>
+        <% } else { %>
+        <div class="bookmarks-grid">
+            <% user.bookmarks.forEach(function(saint) { %>
+            <a href="/saint/<%= saint._id %>" class="bookmark-card">
+                <img src="/images/<%= saint.image %>" alt="<%= saint.name %>" onerror="this.style.display='none'">
+                <div class="bookmark-card-info">
+                    <h4><%= saint.name %></h4>
+                    <p><%= saint.birthPlace %></p>
+                </div>
+            </a>
+            <% }) %>
+        </div>
+        <% } %>
+    </div>
+
+    <!-- Comments -->
+    <div class="section">
+        <div class="section-header">My Comments (<%= comments.length %>)</div>
+        <% if (comments.length === 0) { %>
+            <div class="empty">No comments yet. Visit a saint's page to leave a comment.</div>
+        <% } else { %>
+            <% comments.forEach(function(comment) { %>
+            <div class="comment-item">
+                <div>
+                    <div class="comment-saint">
+                        On: <a href="/saint/<%= comment.saint._id %>"><%= comment.saint.name %></a>
+                    </div>
+                    <div class="comment-text"><%= comment.text %></div>
+                    <div class="comment-date"><%= comment.createdAt.toDateString() %></div>
+                </div>
+                <form action="/user/comment/delete/<%= comment._id %>" method="POST">
+                    <button class="delete-btn" type="submit">Delete</button>
+                </form>
+            </div>
+            <% }) %>
+        <% } %>
+    </div>
+
+</div>
+</body>
+</html>
